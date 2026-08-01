@@ -57,7 +57,7 @@ All arguments and return values are passed via a dedicated ABI bank:
     - `STM 0x4001, R5`      ; write Ret1
 ## INTERRUPTS
 - Interrupt acknowledgement and raise/clear is owned by interrupting device
-- An interrupt is cleared with the InterruptEnhancer function clear_interrupt
+- An interrupt is cleared with the InterruptEnhancer function clear_interrupt(), and raised with raise_interrupt()
 - interrupts are **LEVEL TRIGGERED**
 -On interrupt entry, the current PC and Program EAM are pushed onto the hardware call stack (Entry consists of ((ProgramEAM << 16) | PC) . Execution then transfers to the interrupt vector associated with that interrupt line.
 N.B: IVR Effective address:
@@ -73,6 +73,16 @@ Program EAM <- (IVR >> 16) & 0xFFFF
 - Interrupt entry costs a slot
 - RET underflow wraps mod 256 
 - interrupt handler must preserve R0-R7
+- The InterruptEnhancer Mk.2 (InterruptEnhancer) provides 16 interrupt channels (0-15).
+- Each interrupt channel maintains a pending state and an associated vector address.
+- Interrupt vectors are supplied by the interrupting device when raising an interrupt.
+- The InterruptEnhancer does not automatically acknowledge or clear interrupts.
+- Mask register bits control whether channels participate in interrupt arbitration:
+    - Bit = 1: interrupt channel enabled
+    - Bit = 0: interrupt channel ignored
+- The status register reflects pending interrupt state regardless of the mask register.
+- If multiple enabled interrupts are pending, the lowest numbered channel is selected.
+- Disabled interrupt channels remain pending and may be serviced after being enabled.
 ## General notes:
 - NIL can technically consume immediates 
 - Every instruction is fetched at ProgramEAM:PC 
