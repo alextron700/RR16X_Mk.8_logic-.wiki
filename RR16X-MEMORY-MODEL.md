@@ -39,7 +39,7 @@ Bytes are a foreign concept on the RR16X.
 Bank wrapping:
 Offset overflow increments the bank.
 
-Full address overflow wraps modulo 2^32.
+Full address overflow wraps modulo 2^(implemented width) 
 
 Example:
 
