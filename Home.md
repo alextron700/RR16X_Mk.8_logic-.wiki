@@ -64,6 +64,34 @@ All arguments and return values are passed via a dedicated ABI bank:
 - It is possible to have multiple interrupts at once. Priority is determined by line number. Line 0 goes first, line 1 goes second, and so on. 
 - interrupts may not interrupt interrupts. 
 - DATA EAM, the jump register, and R0 - R7 will be in whatever state they were in when the interrupt happened. 
+## General notes:
+
+- Every instruction is fetched at ProgramEAM:PC 
+- PC increments AFTER execution 
+- Immediates use the same fetch hardware as instructions
+- instructions may cross a bank boundary. 
+- STJ only modifies the jump register. JMP uses JR. It does not consume JR. 
+- JR is unchanged before and after a Jump, success or otherwise. 
+- CPU and DMA cannot operate at the same time.
+- WideInt is an ALU extension 
+- FP32 is dependent on host float behaviour
+- DMA stalls the CPU (No instruction execution at all) until completion (count != 0) 
+- One instruction == One tick
+- memory read is an execution operation
+- DMA freezes execution on cycle after count != 0, DMA gets a tick independent of CPU. 
+    - Cycle N: CPU writes to count
+    - Cycle N + 1: CPU Execution pauses
+- Interrupts sampled before next CPU tick
+- CPU OPERATION ORDER
+    - (peripheral/s tick outside) 
+    - HANDLE INTERRUPTS <- COUNTS AS A TICK 
+    - FETCH INSTR
+    - DECODE
+    - FETCH IMMEDIATE X 
+    - FETCH IMMEDIATE Y
+    - EXECUTE
+    - PC INCREMENT 
+- EXTENSION DEVICES ARE MEMORY-MAPPED 
 ## Emulator responsibilities
 
 - On reset/boot, the emulator must:
