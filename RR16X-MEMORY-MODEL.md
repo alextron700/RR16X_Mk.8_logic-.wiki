@@ -113,7 +113,7 @@ APList order only defines:
 tick() order
 
 
-## InterruptEnhancer Mk.2 (AKA InterruptEnhancer) 
+## Interrupt Enhancer Mk.2 (AKA InterruptEnhancer) 
 
 The InterruptEnhancer is memory mapped.
 
