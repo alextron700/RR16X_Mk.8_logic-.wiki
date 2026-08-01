@@ -92,6 +92,7 @@ All arguments and return values are passed via a dedicated ABI bank:
     - EXECUTE
     - PC INCREMENT 
 - EXTENSION DEVICES ARE MEMORY-MAPPED 
+- CPU memory accesses and peripheral accesses are serialized through the bus.
 ## Emulator responsibilities
 
 - On reset/boot, the emulator must:
