@@ -130,7 +130,7 @@ Opcode:
 
 Format:
 
-LDM Rd, Address, Offset/Register
+LDM Rd, Address
 
 Semantics:
 
@@ -141,8 +141,17 @@ EA = DataEAM:Address
 Read:
 
 Rd = Memory[EA]
+Address calculation occurs before any architectural state modification.
 
-Peripheral reads may have side effects.
+The third operand is ignored and may be omitted.
+
+If the resolved address maps to:
+- RAM: normal memory read
+- ROM: normal memory read
+- Peripheral: peripheral read transaction
+
+Peripheral reads may have device-defined side effects
+
 
 STM
 
@@ -157,8 +166,23 @@ STM Address, Rx
 Semantics:
 
 Memory[DataEAM:Address] = Rx
+Address may be:
+- immediate
+- register-derived
 
-Peripheral writes may have side effects.
+The source value is taken from the specified value register.
+
+Operation order:
+1. Calculate destination address.
+2. Obtain source value.
+3. Perform bus write.
+
+Writes:
+- RAM: stored normally
+- ROM: ignored
+- Peripheral: forwarded to peripheral device
+
+Peripheral writes may have device-defined side effects.
 
 Jump Register Instructions
 STJ
@@ -244,7 +268,7 @@ Semantics:
 
 Push:
 
-(ProgramEAM << 16) | PC
+(ProgramEAM << 16) | PC_after_increment
 
 onto hardware call stack.
 
