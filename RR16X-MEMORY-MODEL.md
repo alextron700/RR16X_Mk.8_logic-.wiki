@@ -111,3 +111,24 @@ APList order does not define address priority.
 APList order only defines:
 
 tick() order
+
+
+## InterruptEnhancer Mk.2 (AKA InterruptEnhancer) 
+
+The InterruptEnhancer is memory mapped.
+
+Address:
+0x07FF'FFF4 - Status register (read only)
+0x07FF'FFF5 - Mask register (read/write)
+
+Status register:
+- Each bit represents one interrupt channel.
+- Bit N = 1 indicates interrupt channel N is currently pending.
+- Bit N = 0 indicates interrupt channel N is inactive.
+
+Mask register:
+- Each bit controls whether interrupt channel N participates in CPU interrupt arbitration.
+- Bit N = 1 enables channel N.
+- Bit N = 0 disables channel N.
+
+The mask register does not clear pending interrupts.
