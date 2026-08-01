@@ -1,8 +1,24 @@
+NOTE:
+- APList contains non-owning pointers.
+- The bus does not manage peripheral lifetime.
+- Peripheral instances are created and owned externally (normally by main).
+- Peripheral lifetime must equal or exceed the lifetime of the bus and APList usage.
+
+- ## **Peripheral tick() calls occur in APList order.**
+- Address collisions between peripherals are not supported. If two peripherals claim the same address, behavior is unspecified, and is programmer error. 
+- A call to tick() represents one emulator clock cycle from the peripheral's perspective.
+- A peripheral must not directly access CPU state.
+- Communication with the CPU occurs through bus-visible registers and optional interrupt lines.
+- Should a device require an interrupt line, the class InterruptEnhancer is the current interrupt system. 
+- ## tick is called _**AFTER interrupt evaluation**_ and _**BEFORE the CPU itself**_ 
+
 To add a new extension, please observe the following requirements:
 - Inherit from AbstractPeripheral
-- expose a write(), read(), tick() marked as override
-- init in main, then put in APList as a reference 
+- expose and implement a write(), read(), tick() marked as override
+- init in main, then put in APList as a reference.
+A peripheral should only respond to addresses listed in readableAddresses/writableAddresses.
 
+The bus uses these lists to determine which peripheral receives a memory access.
 EXAMPLE:
 
 
@@ -20,7 +36,7 @@ NewPeripheral();
 uint16_t read(uint32_t address) override;
 void write(uint32_t address, uint16_t value) override;
 void tick() override; // called every cycle
-}
+};
 
 ```
 STEP 2
@@ -43,7 +59,7 @@ void NewPeripheral::write(uint32_t address, uint16_t value)
 {
 // put your logic to respond to a write call here
 }
-void tick()
+void NewPeripheral::tick()
 {
 // put logic to be called every cycle here
 }
