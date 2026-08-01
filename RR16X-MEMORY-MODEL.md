@@ -44,3 +44,70 @@ Full address overflow wraps modulo 2^(implemented width)
 Example:
 
 FFFF:FFFF + 1 = 0000:0000
+
+
+PERIPHERAL ADDRESS STUFF 
+Bus Access Types
+
+The bus supports:
+
+Read
+
+Source requests:
+
+read(address)
+
+Result:
+
+uint16_t data
+Write
+
+Source provides:
+
+write(address,value)
+
+No return value.
+
+
+ddress Decode Order
+
+The bus resolves accesses in this order:
+
+Peripheral address ranges
+RAM region
+ROM region
+Unmapped behavior
+
+Peripheral Access
+
+Peripherals advertise:
+
+readableAddresses
+writableAddresses
+
+The bus checks these lists.
+
+If an address is claimed:
+
+Read
+
+The owning peripheral receives:
+
+read(address)
+Write
+
+The owning peripheral receives:
+
+write(address,value)
+
+
+Peripheral Rules:
+Peripheral addresses must not overlap.
+Multiple peripherals claiming the same address is unsupported.
+Behavior is undefined if collisions occur.
+There is no peripheral priority system.
+APList order does not define address priority.
+
+APList order only defines:
+
+tick() order
