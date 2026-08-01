@@ -12,6 +12,21 @@ NOTE:
 - Should a device require an interrupt line, the class InterruptEnhancer is the current interrupt system. 
 - ## tick is called _**AFTER interrupt evaluation**_ and _**BEFORE the CPU itself**_ 
 
+## Interrupt-capable peripherals
+
+Peripherals requiring interrupts communicate through InterruptEnhancer.
+
+A peripheral:
+- owns acknowledgement of its own interrupt condition.
+- raises an interrupt by calling InterruptEnhancer::raise_interrupt().
+- clears its interrupt by calling InterruptEnhancer::clear_interrupt().
+
+Interrupts are level triggered.
+A peripheral must keep its interrupt condition asserted until serviced.
+
+The CPU does not acknowledge peripheral interrupts directly.
+
+
 To add a new extension, please observe the following requirements:
 - Inherit from AbstractPeripheral
 - expose and implement a write(), read(), tick() marked as override
