@@ -1,0 +1,46 @@
+ADDRESS BUS WIDTH: 
+Logical address width: 32 bits
+Implemented address width: 27 bits by default
+[26:16] BANK // [31:16] as a 32-bit address space
+[15:0] OFFSET
+HighBits:LowBits 
+ProgramEAM:PC
+and
+DataEAM:Address 
+each form one address. 
+
+DATA BUS WIDTH:
+16 bits
+[15:0] Data
+
+RAM SIZE:
+By default, 256 MiB (268,435,456 bytes) w/ 16-bit word granularity
+could be expanded to 8 GiB (8,589,934,592 bytes) w/ 16-bit word granularity (Requires 32-bit address space expansion)
+
+0x0000:0000 - 0x07FF:FFFF - GENERAL MEMORY (DEFAULT) 
+0x07FF:0000 - 0x07FF:FFFF - EXTENSION/CRITICAL SPACE (See ABI) 
+
+ROM behavior:
+ROM behavior is implementation-defined until ROM hardware is introduced.
+Unmapped reads:
+Return 0x0000
+
+Unmapped writes: 
+Do nothing. 
+
+Peripheral priority:
+As address collisions on peripherals is unsupported, this is unnecessary. 
+Peripheral address regions must not overlap. Behavior is undefined if multiple peripherals claim the same address.
+
+Alignment:
+No such concept exists on the RR16X. Every address refers to one 16-bit word.
+Bytes are a foreign concept on the RR16X.  
+
+Bank wrapping:
+Offset overflow increments the bank.
+
+Full address overflow wraps modulo 2^32.
+
+Example:
+
+FFFF:FFFF + 1 = 0000:0000
