@@ -55,7 +55,15 @@ All arguments and return values are passed via a dedicated ABI bank:
   - Example:
     - `STM 0x4000, R4`      ; write Ret0
     - `STM 0x4001, R5`      ; write Ret1
-
+## INTERRUPTS
+- Interrupt acknowledgement and raise/clear is owned by interrupting device
+- An interrupt is cleared with the InterruptEnhancer function clear_interrupt
+- interrupts are **LEVEL TRIGGERED**
+- program counter and program EAM is saved and sent to an interrupt vector. 
+- return address is saved to hidden on-board call stack, akin to a subroutine call. (In fact, uses the same hardware) 
+- It is possible to have multiple interrupts at once. Priority is determined by line number. Line 0 goes first, line 1 goes second, and so on. 
+- interrupts may not interrupt interrupts. 
+- DATA EAM, the jump register, and R0 - R7 will be in whatever state they were in when the interrupt happened. 
 ## Emulator responsibilities
 
 - On reset/boot, the emulator must:
