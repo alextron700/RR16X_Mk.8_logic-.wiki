@@ -136,11 +136,12 @@ The mask register does not clear pending interrupts.
 ## DMA Controller
 
 DMA registers:
-
+```
 Address              Register
-------------------------------------------------
+--------------------------------------------------
 0x07FF'FFEE          Destination address high bits
 0x07FF'FFEF          Source address high bits
 0x07FF'FFF0          No. Of words to move
 0x07FF'FFF1          Destination address low bits
 0x07FF'FFF2          Source address low bits
+```
