@@ -11,7 +11,7 @@ NOTE:
 - Communication with the CPU occurs through bus-visible registers and optional interrupt lines.
 - Should a device require an interrupt line, the class InterruptEnhancer is the current interrupt system. 
 - ## tick is called _**AFTER interrupt evaluation**_ and _**BEFORE the CPU itself**_ 
-
+- You may implement more than the minimum tick(), read(), write(). Just beware that the system is only guaranteed to call read(),tick(),write(), so any unique functions should be called in read(), write(), or tick() 
 ## Interrupt-capable peripherals
 
 Peripherals requiring interrupts communicate through InterruptEnhancer.
@@ -134,4 +134,131 @@ InterruptEnhancer IE;
 STEP 5
 ```
 std::vector<AbstractPeripheral*> APList = { &timer,&dma,&uart,&IE,&multiplier,&WIC,&FC, &NP}; // add the new peripheral to APList by reference
+```
+
+
+
+# worked example: 
+STEP 1: 
+
+```
+#pragma once
+#include "AbstractPeripheral.h"
+#include "interruptEnhancer.h"
+
+class CountdownTimerPeripheral : public AbstractPeripheral
+{
+private:
+    uint16_t counter;
+    bool interruptRaised;
+    InterruptEnhancer& IE;
+    uint32_t irqLine;
+
+public:
+    CountdownTimerPeripheral(InterruptEnhancer& enhancer, uint32_t irq);
+
+    uint16_t read(uint32_t address) override;
+    void write(uint32_t address, uint16_t value) override;
+    void tick() override;
+};
+```
+
+STEP 2: 
+```
+#include "CountdownTimerPeripheral.h"
+
+CountdownTimerPeripheral::CountdownTimerPeripheral(InterruptEnhancer& enhancer, uint32_t irq)
+    : IE(enhancer), irqLine(irq), counter(0), interruptRaised(false)
+{
+    readableAddresses = { 0x2000, 0x2002 };   // counter, status
+    writableAddresses = { 0x2000, 0x2004 };   // load counter, clear interrupt
+}
+
+uint16_t CountdownTimerPeripheral::read(uint32_t address)
+{
+    switch(address)
+    {
+        case 0x2000: return counter;               // read current counter
+        case 0x2002: return interruptRaised ? 1 : 0; // read interrupt status
+        default: return 0;
+    }
+}
+
+void CountdownTimerPeripheral::write(uint32_t address, uint16_t value)
+{
+    switch(address)
+    {
+        case 0x2000:                                // load counter
+            counter = value;
+            interruptRaised = false;
+            IE.clear_interrupt(irqLine);
+            break;
+
+        case 0x2004:                                // clear interrupt command
+            interruptRaised = false;
+            IE.clear_interrupt(irqLine);
+            break;
+    }
+}
+
+void CountdownTimerPeripheral::tick()
+{
+    if(counter > 0)
+    {
+        counter--;
+
+        if(counter == 0)
+        {
+            interruptRaised = true;
+            IE.raise_interrupt(irqLine);
+        }
+    }
+}
+```
+STEP 3: 
+```
+#include <iostream>
+#include <fstream>
+#include <string>
+#include "CPU.h"
+#include "bus.h"
+#include "AbstractPeripheral.h"
+
+#include "interruptEnhancer.h"
+#include "Timer.h"
+#include "Multiplier.h"
+#include "UART.h"
+#include "WideIntCoprocessor.h"
+#include "FP32Coprocessor.h"
+#include "DMA.h"
+#include "CountdownTimerPeripheral.h"
+```
+STEP 4
+```
+// ...
+
+InterruptEnhancer IE;
+
+Timer timer(IE, 0);
+Multiplier multiplier;
+UART uart(IE, 0);
+WideIntCoprocessor WIC;
+FP32Coprocessor FC;
+DMA dma(myBus, IE, 0);
+
+CountdownTimerPeripheral CTP(IE, 1); // new peripheral
+```
+STEP 5: 
+```
+std::vector<AbstractPeripheral*> APList =
+{
+    &timer,
+    &dma,
+    &uart,
+    &IE,
+    &multiplier,
+    &WIC,
+    &FC,
+    &CTP   // add new device
+};
 ```
