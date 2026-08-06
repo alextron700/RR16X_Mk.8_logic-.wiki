@@ -141,7 +141,18 @@ Address              Register
 --------------------------------------------------
 0x07FF'FFEE          Destination address high bits
 0x07FF'FFEF          Source address high bits
-0x07FF'FFF0          No. Of words to move
+0x07FF'FFF0          No. Of words to move <- Runs DMA while this address != 0 
 0x07FF'FFF1          Destination address low bits
 0x07FF'FFF2          Source address low bits
 ```
+DMA Will raise an interrupt immediately prior to completion. Also, if DMA writes/reads to a memory-mapped device register, it WILL trigger that device's functionality. This includes DMA itself. Do with this what you will. 
+EXACT ORDERING:
+```
+DMA tick:
+
+1. Detect final transfer
+2. Raise interrupt
+3. Transfer final word
+4. Finish
+```
+DMA Can transfer memory between any two locations in memory. 
