@@ -114,7 +114,7 @@ Program EAM <- (IVR >> 16) & 0xFFFF
 - EXTENSION DEVICES ARE MEMORY-MAPPED 
 - CPU memory accesses and peripheral accesses are serialized through the bus.
 - should an interrupt occur while DMA is active, it will have to wait until DMA is no longer active
-- Emulator will raise an error if stack overflow. On hardware it just wraps mod 256. 
+- Emulator will raise an error if stack overflow. On hardware it just wraps mod 256. ( or whatever installed stack space there is, but it needs to be at least 256) 
 - CAL/RET and interrupts share exactly the same hardware infrastructure. 
      -should an interrupt occur in a subroutine, interrupt will return to interrupted instruction
 - **All conditional branches implicitly compare. There is no need for, nor does there exist on this hardware, an explicit CMP**
