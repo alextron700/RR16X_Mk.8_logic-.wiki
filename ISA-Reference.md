@@ -263,7 +263,7 @@ CAL
 Opcode:
 
 0xD000
-
+The hardware call stack is to have no less than 256 entries. 
 Semantics:
 
 Push:
