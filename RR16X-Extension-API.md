@@ -1,24 +1,42 @@
-NOTE:
-- APList contains non-owning pointers.
+
+Lifetime requirements:
+- APList (A `std::vector<AbstractPeripheral*>`) contains non-owning pointers.
 - The bus does not manage peripheral lifetime.
 - Peripheral instances are created and owned externally (normally by main).
 - Peripheral lifetime must equal or exceed the lifetime of the bus and APList usage.
 
+Rules:  
 - ## **Peripheral tick() calls occur in APList order.**
-- Address collisions between peripherals are not supported. If two peripherals claim the same address, behavior is unspecified, and is programmer error. 
+- Address collisions between peripherals are not supported. If two peripherals claim the same address, behavior is unspecified. This is programmer error. 
 - A call to tick() represents one emulator clock cycle from the peripheral's perspective.
 - A peripheral must not directly access CPU state.
 - Communication with the CPU occurs through bus-visible registers and optional interrupt lines.
-- Should a device require an interrupt line, the class InterruptEnhancer is the current interrupt system. 
+- Should a device require an interrupt line, the class InterruptEnhancer is the interrupt system. 
 - ## tick is called _**AFTER interrupt evaluation**_ and _**BEFORE the CPU itself**_ 
-- You may implement more than the minimum tick(), read(), write(). Just beware that the system is only guaranteed to call read(),tick(),write(), so any unique functions should be called in read(), write(), or tick() 
-## Interrupt-capable peripherals
 
+```
+Emulator Cycle:
+  1. InterruptEnhancer evaluates lines
+  2. Peripheral::tick()  ← your code runs here
+  3. CPU executes instruction
+```
+
+- You may implement more than the minimum tick(), read(), write(). Just beware that the system is only guaranteed to call read(),tick(),write(), Any additional public methods must be invoked from within read(), write(), or tick(). The emulator will not call them directly.
+### What you must implement and expose as public, provided by AbstractPeripheral
+- uint16_t read(uint32_t) override;
+- void write(uint32_t, uint16_t) override;
+- void tick() override; 
+
+- Address space is addressed in 16-bit words w/ 32-bit address space
+- On an unhandled read address, you may return 0, 0xFFFF, or return AbstractPeripheral::read(address) to get a debug message. 
+## Interrupt-capable peripherals
+ 
 Peripherals requiring interrupts communicate through InterruptEnhancer.
 
 A peripheral:
 - owns acknowledgement of its own interrupt condition.
 - raises an interrupt by calling InterruptEnhancer::raise_interrupt().
+- it is safe to call raise_interrupt more than once while the condition remains true. The line remains asserted until clear_interrupt is called 
 - clears its interrupt by calling InterruptEnhancer::clear_interrupt().
 
 Interrupts are level triggered.
@@ -27,20 +45,17 @@ A peripheral must keep its interrupt condition asserted until serviced.
 The CPU does not acknowledge peripheral interrupts directly.
 
 
-To add a new extension, please observe the following requirements:
-- Inherit from AbstractPeripheral
-- expose and implement a write(), read(), tick() marked as override
-- init in main, then put in APList as a reference.
-A peripheral should only respond to addresses listed in readableAddresses/writableAddresses.
 
+A peripheral must respond to all of the addresses listed in readableAddresses/writableAddresses.
 The bus uses these lists to determine which peripheral receives a memory access.
-EXAMPLE:
+please use the examples to illustrate how to add a new peripheral: 
 
-
+## TEMPLATE -> USE TO START A NEW PERIPHERAL
 NewPeripheral.h
 
 STEP 1
 ```
+#pragma once
 #include "AbstractPeripheral.h"
 class NewPeripheral: public AbstractPeripheral
 {
@@ -103,31 +118,21 @@ STEP 3
 
 #include "NewPeripheral.h" // <- new stuff here
 
-#include <filesystem>
+
 
 ```
 STEP 4
 ```
 InterruptEnhancer IE;
 
-   // std::cout << "[TRACER 2] Initializing Timer...\n";
+  
     Timer timer(IE, 0);
-
-    //std::cout << "[TRACER 3] Initializing Multiplier...\n";
     Multiplier multiplier;
-
-    //std::cout << "[TRACER 4] Initializing UART...\n";
     UART uart(IE, 0);
-
-   // std::cout << "[TRACER 5] Initializing WIC...\n";
     WideIntCoprocessor WIC;
-
-   // std::cout << "[TRACER 6] Initializing FC...\n";
     FP32Coprocessor FC;
-
-   // std::cout << "[TRACER 7] Initializing DMA...\n";
     DMA dma(myBus, IE, 0);
-    
+
     NewPeripheral NP; // init here
 ``` 
 
@@ -138,7 +143,7 @@ std::vector<AbstractPeripheral*> APList = { &timer,&dma,&uart,&IE,&multiplier,&W
 
 
 
-# worked example: 
+# worked example: countdown timer -> use to see a ready-to-use example. 
 STEP 1: 
 
 ```
@@ -200,20 +205,18 @@ void CountdownTimerPeripheral::write(uint32_t address, uint16_t value)
             break;
     }
 }
-
 void CountdownTimerPeripheral::tick()
 {
     if(counter > 0)
     {
-        counter--;
-
-        if(counter == 0)
+        if(--counter == 0 && !interruptRaised)
         {
             interruptRaised = true;
             IE.raise_interrupt(irqLine);
         }
     }
 }
+
 ```
 STEP 3: 
 ```
