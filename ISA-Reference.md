@@ -20,6 +20,9 @@ Note:
 
 PC increment occurs after execution.
 Branches and jumps modify PC during execution; final PC increment behavior must be resolved per instruction.
+In the case of a branch succeeding, or a subroutine call/return, normal PC increment is suppressed.
+On stack overflow/underflow, system may have an implementation-defined behavior
+If a conditional branch is not taken, PC is incremented by the instruction length normally.
 Undefined opcodes execute as NIL.
 Immediate fetch happens before any EAM modification caused by the instruction.
 Instruction Classes
@@ -211,19 +214,19 @@ Signed comparison
 
 Example:
 
-JLT address, Rx, Ry
+JLT Rx, Ry (C1XY)
 
 Semantics:
 
 if ((int16_t)Rx < (int16_t)Ry)
     PC = JR
-OTHER COMPARISONS AVAILABLE:
-JEQ (==)
-JLE (<=)
-JGT (>)
-JNE (!=)
-JGE (>=)
-JMP (unconditional)
+OTHER COMPARISONS AVAILABLE (ALL SIGNED, ALL PERFORM THE SAME OPERATION (APART FROM PERFORMING THEIR RESPECTIVE COMPARISON)):
+JEQ (==) (C2XY)
+JLE (<=) (C3XY)
+JGT (>)  (C4XY)
+JNE (!=) (C5XY)
+JGE (>=) (C6XY)
+JMP (unconditional) (C700)
 Otherwise:
 
 PC continues normally
@@ -231,19 +234,20 @@ Unsigned comparison
 
 Example:
 
-JLT.U
+JLT.U Rx Ry (C8XY)
 
 Uses:
 
 (uint16_t)
 
 comparison.
-OTHER UNSIGNED COMPARISONS AVAILABLE:
-JEQ.U
-JLE.U
-JGT.U
-JNE.U
-JGE.U
+OTHER UNSIGNED COMPARISONS AVAILABLE (ALL UNSIGNED, SAME BEHAVIOR AS SIGNED COUNTERPART, BUT IGNORES SIGN (INTERPRETS OPERANDS AS uint16_t)):
+JEQ.U (C9XY)
+JLE.U (CAXY)
+JGT.U (CBXY)
+JNE.U (CCXY)
+JGE.U (CDXY)
+CE and CF are unused. 
 Jump
 JMP
 
@@ -269,12 +273,13 @@ Semantics:
 Push:
 
 (ProgramEAM << 16) | PC_after_increment
-
+PC_after_increment = PC + LX + LY + 1 
 onto hardware call stack.
 
 Then:
 
-PC = target
+PC = target ( Supplied from given operand)
+WILL MODIFY ProgramEAM (Though CAL.C won't) 
 
 Bank handling:
 
@@ -308,9 +313,12 @@ Opcode:
 
 Semantics:
 
-Same return behavior as RET.
+Pop:
+    return_address
 
-Additionally:
+Restore:
+    ProgramEAM = return_address >> 16
+    PC = return_address & 0xFFFF
 
 InterruptEnable = false
 Halt
