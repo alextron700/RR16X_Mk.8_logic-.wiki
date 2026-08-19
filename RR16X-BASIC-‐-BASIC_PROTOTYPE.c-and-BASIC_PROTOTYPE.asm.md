@@ -169,7 +169,7 @@ first();
 ```
 
 recursive calls are allowed. Return values are not supported either. 
-## SECTION 12: Scope
+## Section 12: Scope
 The current implementation assumes all variables are global. 
 
 ## Section 13: Strings
