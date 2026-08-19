@@ -118,7 +118,7 @@ while (x < 3) {
     x = x + 1;
 }
 ```
-## SECTION 10: FOR 
+## Section 10: FOR 
 the current syntax is: 
 ```
 for variable = start to end {
@@ -141,7 +141,7 @@ produces:
 5
 ```
 
-## SECTION 11: Functions
+## Section 11: Functions
 Function parameters are unsupported in the current version
 declaration: 
 ```
@@ -172,7 +172,7 @@ recursive calls are allowed. Return values are not supported either.
 ## SECTION 12: Scope
 The current implementation assumes all variables are global. 
 
-## SECTION 13: Strings
+## Section 13: Strings
 String literals are supported, string variables are not. 
 ```
 print "HELLO";
