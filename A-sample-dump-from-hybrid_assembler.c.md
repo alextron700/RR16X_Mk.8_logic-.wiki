@@ -1,3 +1,4 @@
+```
 Enter path to input source file: BASIC_PROTOTYPE.asm
 Enter name for the output hex file: torture.hex
 Pass 1 line 8, address = 0000:0000 -> define LEX_ID_PTR 0x00200000
@@ -7271,3 +7272,4 @@ print_string_hardware is at 0000:0c0d
 trigger_syntax_error is at 0000:0c1e
 parser_fail is at 0000:0c38
 Type 'exit' then press the 'enter' or 'return' key to exit
+```
