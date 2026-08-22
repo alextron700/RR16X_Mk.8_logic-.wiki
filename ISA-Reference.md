@@ -385,39 +385,31 @@ architectural guarantee.
 
 ---
 
-# Return
+## RET / RETI
 
-## RET
+Opcode: `1110`
 
-Opcode:
+The M bit selects between normal subroutine return and interrupt return.
 
-    0xE000
+### M = 0 — RET
 
-RET pops the next entry from the hardware return-address buffer.
+1. Pop the top entry from the CAL/RET return-address stack.
+2. Restore ProgramEAM and PC from that entry.
 
-The saved ProgramEAM and PC are restored.
+### M = 1 — RETI
 
-RET does not modify JR.
+1. Pop the top entry from the CAL/RET return-address stack.
+2. Discard the popped value.
+3. Restore ProgramEAM and PC from the interrupt-saved state.
+4. Clear the interrupt mask.
+5. Clear the active-interrupt state.
 
-RET does not modify interrupt state.
+Interrupt entry itself does **not** push an entry onto the CAL/RET
+return-address stack. RETI nevertheless consumes one existing stack
+entry as part of its defined operation.
 
-The return-address buffer is strictly LIFO.
-
----
-
-# Interrupt Return
-
-## IRET
-
-IRET restores the PC/PB state saved by interrupt entry.
-
-IRET does not access the CAL/RET return-address buffer.
-
-IRET does not restore GPRs or Carry.
-
-IRET unmasks interrupts.
-
----
+RETI therefore requires a valid CAL/RET stack entry as well as an
+active interrupt state.
 
 # Halt
 
