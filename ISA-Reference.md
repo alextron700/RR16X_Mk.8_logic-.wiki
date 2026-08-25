@@ -69,10 +69,12 @@ Opcode:
 Semantics:
 
     Rd = Rx + Ry
+    if the operation overflows, the carry flag is set, the carry latch is set (1), otherwise it is cleared (0). 
+    NOTE: Carry has no bearing at all on branching. 
 
 If M is set:
 
-    Rd = Rx + Ry + 1
+    Rd = Rx + Ry + Carry
 
 The result wraps modulo 65536.
 
@@ -89,10 +91,10 @@ Opcode:
 Semantics:
 
     Rd = Rx - Ry
-
+    if the operation underflowed, carry is set (1), otherwise it is cleared (0). NOTE: Carry has no direct bearing on branching
 If M is set:
 
-    Rd = Rx - Ry - 1
+    Rd = Rx - Ry - Carry
 
 The result wraps modulo 65536.
 
