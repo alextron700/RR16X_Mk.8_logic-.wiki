@@ -54,7 +54,7 @@ please use the examples to illustrate how to add a new peripheral:
 NewPeripheral.h
 
 STEP 1
-```
+```cpp
 #pragma once
 #include "AbstractPeripheral.h"
 class NewPeripheral: public AbstractPeripheral
@@ -74,7 +74,7 @@ STEP 2
 NewPeripheral.cpp
 
 
-```
+```cpp
 #include "NewPeripheral.h"
 NewPeripheral::NewPeripheral()
 {
@@ -100,7 +100,7 @@ RR16X_EMULATOR.cpp
 
 
 STEP 3
-```
+```cpp
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -122,7 +122,7 @@ STEP 3
 
 ```
 STEP 4
-```
+```cpp
 InterruptEnhancer IE;
 
   
@@ -137,7 +137,7 @@ InterruptEnhancer IE;
 ``` 
 
 STEP 5
-```
+```cpp
 std::vector<AbstractPeripheral*> APList = { &timer,&dma,&uart,&IE,&multiplier,&WIC,&FC, &NP}; // add the new peripheral to APList by reference
 ```
 
