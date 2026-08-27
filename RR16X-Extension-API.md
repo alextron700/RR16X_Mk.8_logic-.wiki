@@ -146,7 +146,7 @@ std::vector<AbstractPeripheral*> APList = { &timer,&dma,&uart,&IE,&multiplier,&W
 # worked example: countdown timer -> use to see a ready-to-use example. 
 STEP 1: 
 
-```
+```cpp
 #pragma once
 #include "AbstractPeripheral.h"
 #include "interruptEnhancer.h"
@@ -169,7 +169,7 @@ public:
 ```
 
 STEP 2: 
-```
+```cpp
 #include "CountdownTimerPeripheral.h"
 
 CountdownTimerPeripheral::CountdownTimerPeripheral(InterruptEnhancer& enhancer, uint32_t irq)
@@ -219,7 +219,7 @@ void CountdownTimerPeripheral::tick()
 
 ```
 STEP 3: 
-```
+```cpp
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -237,7 +237,7 @@ STEP 3:
 #include "CountdownTimerPeripheral.h"
 ```
 STEP 4
-```
+```cpp
 // ...
 
 InterruptEnhancer IE;
@@ -252,7 +252,7 @@ DMA dma(myBus, IE, 0);
 CountdownTimerPeripheral CTP(IE, 1); // new peripheral
 ```
 STEP 5: 
-```
+```cpp
 std::vector<AbstractPeripheral*> APList =
 {
     &timer,
