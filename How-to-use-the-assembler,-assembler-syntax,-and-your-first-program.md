@@ -19,7 +19,7 @@ it will automatically treat the include as though it was part of the source asse
 Labels:
 labels are a text-based way to organize an assembly program. To declare a label, simply type a label's name, then end it with a `:`. To use a label, simply substitute an argument of an instruction for the label's name. BE SURE TO OMIT THE ':'. 
 example:
-```
+```asm
 label:
 STJ label
 JMP 
@@ -28,7 +28,7 @@ JMP
 
 `HEX` keyword: 
 If a line starts with this, it declares a list of comma-separated 16-bit hexadecimal values. Make sure each entry is exactly four (4) hexadecimal digits. 
-```
+```asm
 HEX 0001,0002,0003
 ```
 
@@ -39,7 +39,7 @@ Assembler will ignore comments. Start comments with a `;` or `#`. Comments may b
 will set up a named integer value. Value may not exceed 0x07FFFFFF (Or if you expanded the address space to 32 bit, 0xFFFF'FFFF). there must be a space between the `define`, the name, and the value. If it sees the name of a define, the assembler will substitute the name for the definition.
 
 example:
-```
+```asm
 define example 0x1234
 ```
 
@@ -47,7 +47,7 @@ NOTE: LITERALS MUST BE WRITTEN IN HEXADECIMAL, AND PREFIXED WITH `0x`.
 For a list of available instructions, see ISA reference. 
 
 A SUGGESTED FIRST ASSEMBLY PROGRAM:
-```
+```asm
 STJ start
 JMP
 text:
